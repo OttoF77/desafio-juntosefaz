@@ -13,10 +13,20 @@ from .models import Order
 
 @require_GET
 def storefront(request):
-    return render(request, 'checkout/storefront.html', {
+    return render(request, 'checkout/storefront.html', product_context())
+
+
+@require_GET
+def checkout_page(request):
+    return render(request, 'checkout/checkout.html', product_context())
+
+
+def product_context():
+    reais, centavos = divmod(PRODUCT['amount_cents'], 100)
+    return {
         'product': PRODUCT,
-        'price': f"{PRODUCT['amount_cents'] // 100},{PRODUCT['amount_cents'] % 100:02d}",
-    })
+        'price': f'{reais},{centavos:02d}',
+    }
 
 
 @require_GET

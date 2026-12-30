@@ -4,7 +4,7 @@ Projeto para o [desafio Full Stack Júnior da Juntos Se Faz](https://www.juntose
 
 ## Estado atual
 
-O fluxo disponível vai da apresentação do e-book à criação e consulta do pedido. A página inicial reúne o produto e o formulário de checkout. Depois de criar o pedido, é possível reabrir seu link e ver o estado **Aguardando pagamento**.
+O fluxo disponível vai da vitrine do e-book à criação e consulta do pedido. A página inicial apresenta o produto e leva ao checkout, que exibe o resumo da compra e o formulário. Depois de criar o pedido, é possível reabrir seu link e ver o estado **Aguardando pagamento**.
 
 O módulo Django já gera um Pix de teste pelo comando `demo_pix`. A próxima etapa da integração é vincular o pagamento ao pedido e exibir o resultado no checkout.
 
@@ -30,7 +30,7 @@ O roteiro acima usa as configurações padrão de desenvolvimento. As variáveis
 
 ## Demonstrar o fluxo atual
 
-1. Abra [o checkout local](http://127.0.0.1:8000/).
+1. Abra a [vitrine local](http://127.0.0.1:8000/), confira o produto e clique em **Comprar e-book**.
 2. Preencha o nome e o e-mail com dados fictícios e clique em **Criar pedido**.
 3. Na confirmação, confira o identificador, o produto e o estado **Aguardando pagamento**. Recarregue a página para consultar o pedido salvo.
 
@@ -81,4 +81,4 @@ python manage.py test
 
 ## Uso de IA
 
-O Codex auxiliou na configuração do projeto e na implementação da API, dos templates e dos testes iniciais. O fluxo foi testado no navegador até a consulta do pedido após recarregar a página. Os testes automatizados verificam criação e consulta de pedidos, preço definido pelo servidor, validação de dados e consulta de um pedido inexistente.
+O Codex auxiliou na configuração do projeto e na implementação da API, dos templates e dos testes iniciais. A capa do e-book foi criada com o ImageGen. O fluxo foi testado no navegador em tamanhos de desktop e celular, até a consulta do pedido após recarregar a página. Os testes automatizados verificam criação e consulta de pedidos, preço definido pelo servidor, validação de dados e consulta de um pedido inexistente.

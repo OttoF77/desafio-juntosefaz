@@ -1,30 +1,19 @@
 {% extends 'checkout/base.html' %}
 {% load static %}
 
+{% block layout %}storefront{% endblock %}
+
 {% block content %}
+  <div class="cover-stage">
+    <img class="book-cover" src="{% static product.cover %}" width="720" height="1080"
+         alt="Capa de {{ product.name }}, com uma xícara de café">
+  </div>
+
   <section class="product" aria-labelledby="product-name">
-    <p class="product-kind">E-book · PDF</p>
+    <p class="product-kind">E-book · {{ product.format }}</p>
     <h1 id="product-name">{{ product.name }}</h1>
-    <p>{{ product.description }}</p>
+    <p class="product-description">{{ product.description }}</p>
     <p class="price">R$ {{ price }}</p>
+    <a class="button" href="{% url 'checkout:checkout-page' %}">Comprar e-book</a>
   </section>
-
-  <section class="panel" aria-labelledby="checkout-title">
-    <h2 id="checkout-title">Seu pedido</h2>
-    <p>Use nome e e-mail fictícios para testar o checkout.</p>
-    <form action="{% url 'checkout:create-order' %}" method="post" id="order-form">
-      {% csrf_token %}
-      <input type="hidden" name="product_id" value="{{ product.id }}">
-      <label for="buyer-name">Nome</label>
-      <input id="buyer-name" name="buyer_name" maxlength="120" required>
-      <label for="buyer-email">E-mail</label>
-      <input id="buyer-email" name="buyer_email" type="email" maxlength="254" required>
-      <button type="submit">Criar pedido</button>
-      <p class="feedback" id="order-feedback" role="status" aria-live="polite"></p>
-    </form>
-  </section>
-{% endblock %}
-
-{% block scripts %}
-  <script src="{% static 'checkout/order.js' %}" defer></script>
 {% endblock %}
