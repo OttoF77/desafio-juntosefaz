@@ -1,19 +1,60 @@
 {% extends 'checkout/base.html' %}
+{% load static %}
 
 {% block title %}Pedido · {{ order.product_name }}{% endblock %}
 {% block layout %}layout-narrow{% endblock %}
 
 {% block content %}
-  <section class="panel" aria-labelledby="order-title">
+  <section class="panel order-panel" aria-labelledby="order-title">
     <h1 id="order-title">Pedido criado</h1>
-    <dl>
-      <dt>Produto</dt>
-      <dd>{{ order.product_name }}</dd>
-      <dt>Identificador</dt>
-      <dd>{{ order.id }}</dd>
-      <dt>Status</dt>
-      <dd>Aguardando pagamento</dd>
+    <dl class="order-facts">
+      <div>
+        <dt>Produto</dt>
+        <dd>{{ order.product_name }}</dd>
+      </div>
+      <div>
+        <dt>Total</dt>
+        <dd>R$ {{ price }}</dd>
+      </div>
+      <div class="order-reference">
+        <dt>Identificador</dt>
+        <dd>{{ order.id }}</dd>
+      </div>
     </dl>
+
+    <section class="payment-section" aria-labelledby="payment-title">
+      <h2 id="payment-title">Pagamento</h2>
+      <div class="payment-summary">
+        <p id="payment-status" class="payment-status" role="status"
+           data-status="{{ payment.status|default:'awaiting_payment' }}">
+          {% if payment %}{{ payment.get_status_display }}{% else %}{{ payment_labels.status.awaiting_payment }}{% endif %}
+        </p>
+        <p id="payment-mode" class="payment-mode"{% if not payment %} hidden{% endif %}>{{ payment.get_mode_display }}</p>
+      </div>
+
+      <div id="pix-details" class="pix-details"{% if payment.status != 'pending' %} hidden{% endif %}>
+        <p>Pix de teste impagável</p>
+        <code id="pix-code">{% if payment.status == 'pending' %}{{ payment.pix_code }}{% endif %}</code>
+      </div>
+
+      <form id="payment-form" method="post" action="{% url 'checkout:create-payment' order.id %}"
+            data-order-url="{% url 'checkout:order-detail' order.id %}">
+        {% csrf_token %}
+        <div class="payment-actions">
+          <button type="submit"{% if payment.status == 'pending' or payment.status == 'approved' %} hidden{% endif %}>
+            Gerar Pix de teste
+          </button>
+          <button type="button" class="button-secondary" id="refresh-payment">Atualizar status</button>
+        </div>
+        <p id="payment-feedback" class="payment-feedback" role="status"></p>
+      </form>
+    </section>
+
     <a href="{% url 'checkout:storefront' %}">Voltar ao produto</a>
   </section>
+{% endblock %}
+
+{% block scripts %}
+  {{ payment_labels|json_script:'payment-labels' }}
+  <script src="{% static 'checkout/payment.js' %}" defer></script>
 {% endblock %}

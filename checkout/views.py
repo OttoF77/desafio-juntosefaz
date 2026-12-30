@@ -8,7 +8,19 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .catalog import PRODUCT
 from .forms import OrderForm
-from .models import Order
+from .models import Order, Payment
+from .payments import start_payment
+from .pix_gateway import PixGatewayError
+
+
+PAYMENT_ERROR_STATUS = {
+    'invalid_mode': 503,
+    'missing_token': 503,
+    'invalid_token': 503,
+    'unavailable': 503,
+    'rate_limited': 503,
+    'timeout': 504,
+}
 
 
 @require_GET
@@ -22,18 +34,30 @@ def checkout_page(request):
 
 
 def product_context():
-    reais, centavos = divmod(PRODUCT['amount_cents'], 100)
     return {
         'product': PRODUCT,
-        'price': f'{reais},{centavos:02d}',
+        'price': format_price(PRODUCT['amount_cents']),
     }
+
+
+def format_price(amount_cents):
+    reais, centavos = divmod(amount_cents, 100)
+    return f'{reais},{centavos:02d}'
 
 
 @require_GET
 @never_cache
 def order_page(request, order_id):
     order = get_object_or_404(Order, pk=order_id)
-    return render(request, 'checkout/order.html', {'order': order})
+    return render(request, 'checkout/order.html', {
+        'order': order,
+        'price': format_price(order.amount_cents),
+        'payment': order.payments.last(),
+        'payment_labels': {
+            'status': {'awaiting_payment': 'Aguardando pagamento', **dict(Payment.Status.choices)},
+            'mode': dict(Payment.Mode.choices),
+        },
+    })
 
 
 @require_GET
@@ -73,15 +97,44 @@ def order_detail(request, order_id):
     order = Order.objects.filter(pk=order_id).first()
     if order is None:
         return JsonResponse({'error': 'Pedido não encontrado.'}, status=404)
-    return JsonResponse(order_data(order))
+    return JsonResponse(order_data(order, order.payments.last()))
 
 
-def order_data(order):
+@require_POST
+@never_cache
+def create_payment(request, order_id):
+    order = Order.objects.filter(pk=order_id).first()
+    if order is None:
+        return JsonResponse({'error': 'Pedido não encontrado.'}, status=404)
+
+    try:
+        payment, created = start_payment(order)
+    except PixGatewayError as error:
+        return JsonResponse(
+            {'error': str(error), 'code': error.code},
+            status=PAYMENT_ERROR_STATUS.get(error.code, 502),
+        )
+    return JsonResponse(payment_data(payment), status=201 if created else 200)
+
+
+def order_data(order, payment=None):
     return {
         'id': str(order.id),
         'product': {'id': order.product_id, 'name': order.product_name},
         'amount_cents': order.amount_cents,
         'currency': 'BRL',
-        'status': 'awaiting_payment',
+        'status': payment.status if payment else 'awaiting_payment',
+        'payment': payment_data(payment) if payment else None,
         'page_url': reverse('checkout:order-page', args=[order.id]),
+    }
+
+
+def payment_data(payment):
+    return {
+        'id': payment.id,
+        'mode': payment.mode,
+        'status': payment.status,
+        'amount_cents': payment.amount_cents,
+        'currency': 'BRL',
+        'pix_code': payment.pix_code,
     }

@@ -108,10 +108,59 @@ button:disabled { opacity: .7; cursor: wait; }
 dd { margin: .25rem 0 1rem; overflow-wrap: anywhere; }
 a:not(.button) { color: #28503f; text-underline-offset: .2em; }
 
+.order-panel h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); }
+.order-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  gap: .75rem 1rem;
+  margin: 1.5rem 0;
+}
+.order-facts dd { margin: .25rem 0 0; }
+.order-reference { grid-column: 1 / -1; color: #59473a; font-size: .9rem; }
+
+.payment-section { border-top: 1px solid #e3d7c8; padding-top: 1.5rem; margin-bottom: 1.5rem; }
+.payment-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem .75rem; margin: .8rem 0 1rem; }
+.payment-status {
+  border-radius: .5rem;
+  background: #ede6dd;
+  color: #514338;
+  padding: .35rem .65rem;
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.payment-status[data-status='pending'] { background: #f5e5c4; color: #6b4818; }
+.payment-status[data-status='approved'] { background: #e3eee6; color: #214f39; }
+.payment-status[data-status='declined'],
+.payment-status[data-status='failed'] { background: #f8e6e1; color: #8f3025; }
+.payment-mode { color: #59473a; font-size: .9rem; margin: 0; }
+
+.pix-details {
+  margin-bottom: 1rem;
+  padding: .85rem 1rem;
+  border: 1px solid #e3d7c8;
+  border-radius: .65rem;
+  background: #f7f1e8;
+}
+.pix-details p { margin: 0 0 .4rem; font-size: .9rem; font-weight: 650; }
+.pix-details code { display: block; overflow-wrap: anywhere; font-size: .9rem; }
+
+#payment-form { display: block; }
+.payment-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.button-secondary { background: #fffdf8; color: #28503f; border: 1px solid #557565; }
+.button-secondary:hover:enabled { background: #e7efe8; }
+.payment-feedback { margin: .65rem 0 0; }
+.payment-feedback:empty { margin: 0; }
+.payment-error { color: #9c3025; }
+
 @media (max-width: 44rem) {
   .storefront, .checkout-layout { grid-template-columns: minmax(0, 1fr); }
   .storefront { grid-template-areas: 'cover' 'product'; gap: 1.5rem; }
   .cover-stage { padding: 1.25rem; }
   .book-cover { width: min(65%, 11rem); }
   .product .button { width: 100%; }
+}
+
+@media (max-width: 29rem) {
+  .payment-actions button { width: 100%; }
 }

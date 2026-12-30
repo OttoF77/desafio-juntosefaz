@@ -11,4 +11,5 @@ urlpatterns = [
     path('api/products/', views.products, name='products'),
     path('api/orders/', views.create_order, name='create-order'),
     path('api/orders/<uuid:order_id>/', views.order_detail, name='order-detail'),
+    path('api/orders/<uuid:order_id>/payments/', views.create_payment, name='create-payment'),
 ]
