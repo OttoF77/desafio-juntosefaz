@@ -1,6 +1,7 @@
 import json
-from io import StringIO
+from io import BytesIO, StringIO
 from unittest.mock import patch
+from urllib.error import HTTPError
 from uuid import uuid4
 
 from django.core.management import call_command
@@ -62,12 +63,13 @@ class OrderPaymentTests(TestCase):
         repeated = self.client.post(self.create_url)
         self.assertEqual(repeated.status_code, 200)
         self.assertEqual(repeated.json(), created.json())
-        order = self.client.get(self.detail_url).json()
+        order = Client().get(self.detail_url).json()
         self.assertEqual(order['status'], 'pending')
         self.assertEqual(order['payment'], created.json())
         self.open.assert_called_once()
 
-    def test_gateway_timeout_leaves_order_awaiting_payment(self):
+    def test_gateway_timeout_preserves_order_until_explicit_retry(self):
+        original_order = self.client.get(self.detail_url).json()
         self.open.side_effect = TimeoutError
 
         result = self.client.post(self.create_url)
@@ -75,9 +77,47 @@ class OrderPaymentTests(TestCase):
         self.assertEqual(result.status_code, 504)
         self.assertEqual(result.json()['code'], 'timeout')
         self.assertFalse(self.order.payments.exists())
-        order = self.client.get(self.detail_url).json()
+        order = Client().get(self.detail_url).json()
+        self.assertEqual(order, original_order)
         self.assertEqual(order['status'], 'awaiting_payment')
         self.assertIsNone(order['payment'])
+        self.open.assert_called_once()
+
+        self.open.side_effect = None
+        retry = self.client.post(self.create_url)
+
+        self.assertEqual(retry.status_code, 201)
+        self.assertEqual(retry.json()['status'], 'pending')
+        self.assertEqual(self.order.payments.get().pk, retry.json()['id'])
+        self.assertEqual(self.open.call_count, 2)
+
+    def test_malformed_gateway_response_does_not_create_payment(self):
+        self.response.read.return_value = b'{"id":'
+
+        result = self.client.post(self.create_url)
+
+        self.assertEqual(result.status_code, 502)
+        self.assertEqual(result.json()['code'], 'unexpected_response')
+        self.assertFalse(self.order.payments.exists())
+        self.assertEqual(Client().get(self.detail_url).json()['status'], 'awaiting_payment')
+
+    def test_unavailable_gateway_preserves_cancelled_payment_when_retrying(self):
+        self.assertEqual(self.client.post(self.create_url).status_code, 201)
+        self.gateway_result(200, 'cancelled')
+        call_command('demo_payment_status', str(self.order.pk), 'cancel', stdout=StringIO())
+        cancelled_order = self.client.get(self.detail_url).json()
+        self.assertEqual(cancelled_order['status'], 'cancelled')
+        self.open.reset_mock()
+        self.open.side_effect = HTTPError('', 503, 'erro interno', {}, BytesIO(b'detalhe interno'))
+
+        retry = self.client.post(self.create_url)
+
+        self.assertEqual(retry.status_code, 503)
+        self.assertEqual(retry.json()['code'], 'unavailable')
+        self.assertNotContains(retry, 'detalhe interno', status_code=503)
+        self.assertEqual(Client().get(self.detail_url).json(), cancelled_order)
+        self.assertEqual(self.order.payments.count(), 1)
+        self.open.assert_called_once()
 
     def test_creation_requires_pending_response_from_gateway(self):
         self.gateway_result(201, 'approved', pix_code='SIMULATED_PIX_NOT_PAYABLE_payments_demo')

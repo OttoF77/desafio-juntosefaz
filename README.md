@@ -218,12 +218,12 @@ Um nome vazio ou e-mail inválido produz HTTP `400` com os erros em `fields`. Um
 python manage.py test
 ```
 
-Para repetir apenas a validação de entrada e a falha simulada da gateway, execute os testes abaixo. O timeout é injetado no cliente HTTP durante o teste e dispensa credencial ou chamada externa.
+O comando abaixo executa a validação de entrada e os testes da API Pix. A suíte simula as respostas na fronteira HTTP da integração para verificar o valor salvo no pedido, o estado consultado no SQLite e o comportamento em caso de timeout, resposta inválida e indisponibilidade. Os testes dispensam credencial ou chamada externa.
 
 ```sh
 python manage.py test \
   checkout.tests.OrderTests.test_invalid_checkout_creates_no_order \
-  checkout.test_payments.OrderPaymentTests.test_gateway_timeout_leaves_order_awaiting_payment
+  checkout.test_payments
 ```
 
 ### Verificação em clone limpo
