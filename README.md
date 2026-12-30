@@ -6,7 +6,7 @@ Projeto para o [desafio Full Stack Júnior da Juntos Se Faz](https://www.juntose
 
 O fluxo disponível vai da apresentação do e-book à criação e consulta do pedido. A página inicial reúne o produto e o formulário de checkout. Depois de criar o pedido, é possível reabrir seu link e ver o estado **Aguardando pagamento**.
 
-A próxima etapa é separar a vitrine do checkout e integrar o Pix de teste no sandbox da Juntos Se Faz, com registro do pagamento e atualização do estado do pedido.
+O módulo Django já gera um Pix de teste pelo comando `demo_pix`. A próxima etapa da integração é vincular o pagamento ao pedido e exibir o resultado no checkout.
 
 ## Arquitetura
 
@@ -33,6 +33,35 @@ O roteiro acima usa as configurações padrão de desenvolvimento. As variáveis
 1. Abra [o checkout local](http://127.0.0.1:8000/).
 2. Preencha o nome e o e-mail com dados fictícios e clique em **Criar pedido**.
 3. Na confirmação, confira o identificador, o produto e o estado **Aguardando pagamento**. Recarregue a página para consultar o pedido salvo.
+
+## Demonstrar a integração Pix
+
+O Django usa `JUNTOSEFAZ_MODE=staging` por padrão. Para testar esse modo, exporte `JUNTOSEFAZ_TOKEN` no ambiente do Django com o token da sua conta de staging. [Acesso à conta de staging](https://www.juntosefaz.com.br/gateway/conta?tab=cadastro)
+
+```sh
+JUNTOSEFAZ_MODE=staging python manage.py demo_pix
+```
+
+O comando envia `POST /payments` usando o preço do e-book em reais, `BRL`, o método `pix` e a referência de um pedido fictício. Em caso de sucesso, a saída contém apenas `id`, `status`, `pix_code` e `mode`. O esperado em staging é `mode: staging` e `status: pending`. O código Pix do sandbox é de teste e impagável. [Documentação do sandbox](https://www.juntosefaz.com.br/gateway/docs)
+
+Na validação desta entrega, o sandbox retornou HTTP `401` (`invalid_token`) sem credencial. Com um token fictício, o comando Django exibiu a mensagem de credencial recusada. O cenário de sucesso em staging depende de um token válido. Use a simulação local quando o token estiver indisponível ou o sandbox estiver fora do ar.
+
+```sh
+JUNTOSEFAZ_MODE=mock python manage.py demo_pix
+```
+
+Em `mock`, o Django gera localmente um ID fictício, o estado `pending` e um código impagável. O modo é selecionado explicitamente e fica identificado na saída. Falhas em `staging` encerram o comando com uma mensagem clara.
+
+A demonstração local gerou a saída abaixo.
+
+```json
+{
+  "id": "mock_099ab3899bfc4c818e66ffa27174d8ee",
+  "status": "pending",
+  "pix_code": "SIMULATED_PIX_NOT_PAYABLE_mock_099ab3899bfc4c818e66ffa27174d8ee",
+  "mode": "mock"
+}
+```
 
 ## API
 

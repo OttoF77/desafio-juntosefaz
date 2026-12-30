@@ -31,6 +31,9 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 
+JUNTOSEFAZ_MODE = os.getenv('JUNTOSEFAZ_MODE', 'staging')
+JUNTOSEFAZ_TOKEN = os.getenv('JUNTOSEFAZ_TOKEN', '')
+
 
 # Application definition
 
