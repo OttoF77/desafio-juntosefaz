@@ -29,18 +29,19 @@ function renderPayment(payment) {
   pixCode.textContent = pending ? payment.pix_code : '';
   pixDetails.hidden = !pending;
   generateButton.hidden = pending || status === 'approved';
+  return statusLabel;
 }
 
 async function updatePayment(generate) {
-  if (generateButton.disabled) return;
+  if (refreshButton.getAttribute('aria-disabled') === 'true') return;
 
-  const focusOnGenerate = document.activeElement === generateButton;
   const fallbackMessage = generate
     ? 'Não foi possível gerar o Pix de teste. Tente novamente.'
     : 'Não foi possível consultar o pagamento. Tente novamente.';
+  let focusOnGenerate = false;
 
-  generateButton.disabled = true;
-  refreshButton.disabled = true;
+  generateButton.setAttribute('aria-disabled', 'true');
+  refreshButton.setAttribute('aria-disabled', 'true');
   paymentFeedback.textContent = generate ? 'Gerando Pix de teste…' : 'Consultando pagamento…';
   paymentFeedback.classList.remove('payment-error');
 
@@ -58,14 +59,18 @@ async function updatePayment(generate) {
       return;
     }
 
-    renderPayment(generate ? result : result.payment);
-    paymentFeedback.textContent = generate ? '' : 'Status atualizado.';
+    const payment = generate ? result : result.payment;
+    focusOnGenerate = document.activeElement === generateButton;
+    const statusLabel = renderPayment(payment);
+    paymentFeedback.textContent = generate && payment.status === 'pending'
+      ? `${statusLabel}. Código de teste disponível.`
+      : `Status consultado. ${statusLabel}.`;
   } catch {
     paymentFeedback.textContent = fallbackMessage;
     paymentFeedback.classList.add('payment-error');
   } finally {
-    generateButton.disabled = false;
-    refreshButton.disabled = false;
+    generateButton.removeAttribute('aria-disabled');
+    refreshButton.removeAttribute('aria-disabled');
     if (focusOnGenerate && generateButton.hidden) refreshButton.focus();
   }
 }

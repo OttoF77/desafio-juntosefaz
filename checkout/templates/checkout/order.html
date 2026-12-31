@@ -25,7 +25,7 @@
     <section class="payment-section" aria-labelledby="payment-title">
       <h2 id="payment-title">Pagamento</h2>
       <div class="payment-summary">
-        <p id="payment-status" class="payment-status" role="status"
+        <p id="payment-status" class="payment-status"
            data-status="{{ payment.status|default:'awaiting_payment' }}">
           {% if payment %}{{ payment.get_status_display }}{% else %}{{ payment_labels.status.awaiting_payment }}{% endif %}
         </p>
@@ -46,7 +46,7 @@
           </button>
           <button type="button" class="button-secondary" id="refresh-payment">Atualizar status</button>
         </div>
-        <p id="payment-feedback" class="payment-feedback" role="status"></p>
+        <p id="payment-feedback" class="payment-feedback" role="status" aria-atomic="true"></p>
       </form>
     </section>
 

@@ -99,8 +99,8 @@ button, .button {
   cursor: pointer;
 }
 .button { display: inline-block; text-align: center; text-decoration: none; }
-button:hover:enabled, .button:hover { background: #1d3d30; }
-button:disabled { opacity: .7; cursor: wait; }
+button:hover:enabled:not([aria-disabled='true']), .button:hover { background: #1d3d30; }
+button[aria-disabled='true'] { cursor: wait; }
 :focus-visible { outline: 3px solid #a34a15; outline-offset: 3px; }
 .feedback, .field-error { margin: 0; }
 .feedback:empty { margin-top: -1rem; }
@@ -148,7 +148,7 @@ a:not(.button) { color: #28503f; text-underline-offset: .2em; }
 #payment-form { display: block; }
 .payment-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
 .button-secondary { background: #fffdf8; color: #28503f; border: 1px solid #557565; }
-.button-secondary:hover:enabled { background: #e7efe8; }
+.button-secondary:hover:enabled:not([aria-disabled='true']) { background: #e7efe8; }
 .payment-feedback { margin: .65rem 0 0; }
 .payment-feedback:empty { margin: 0; }
 .payment-error { color: #9c3025; }

@@ -235,6 +235,12 @@ A verificação partiu do commit da aplicação `cabbd3f` clonado do GitHub e us
 - Jornada da vitrine até a aprovação simulada no Chromium em desktop (1440 × 900) e celular (390 × 844), com consulta do mesmo pedido após reiniciar o servidor.
 - Validação de e-mail inválido no navegador, erro HTTP `400` de nome em branco, pedido inexistente com HTTP `404` e timeout simulado com HTTP `504`. Após o timeout, a página exibiu a mensagem de erro e o pedido continuou aguardando pagamento.
 
+### Acessibilidade da jornada de compra
+
+- Percurso conferido com `Tab`, `Shift+Tab` e `Enter` no Chromium em desktop e celular. O foco permanece visível durante o envio e a consulta, e passa para **Atualizar status** quando o botão de gerar Pix sai da tela.
+- As mensagens de validação local e do Django ficam associadas aos campos por `aria-describedby`. O primeiro campo inválido recebe o foco. Na tela do Pix, a região de status anuncia carregamento, resultado e falha. A associação dos erros e a região de status foram verificadas na árvore de acessibilidade do Chromium.
+- Entre as amostras de contraste verificadas, o menor valor foi **6,58:1** para textos e botões e **4,41:1** para bordas e foco. [Contraste de texto](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [Contraste de controles](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+
 ## Uso de IA
 
 O Codex auxiliou na configuração do projeto, na implementação da API e da interface, na criação dos testes e na documentação. A capa do e-book foi criada com o ImageGen. A revisão conferiu o diff e cruzou os exemplos com as rotas, a validação de formulário, o cálculo do preço no servidor e as transições persistidas do Pix. A suíte Django verifica esses cenários com respostas simuladas da gateway.
